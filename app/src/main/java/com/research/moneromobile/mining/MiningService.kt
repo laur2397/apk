@@ -3,6 +3,7 @@ package com.research.moneromobile.mining
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -10,6 +11,7 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
+import com.research.moneromobile.MainActivity
 import com.research.moneromobile.R
 import com.research.moneromobile.data.MetricsSample
 import com.research.moneromobile.data.MiningRepository
@@ -104,10 +106,16 @@ class MiningService : Service() {
             while (isActive) {
                 val elapsed = (System.currentTimeMillis() - startTime) / 1000
 
-                val temp = metrics.batteryTemperatureCelsius()
-                val battery = metrics.batteryLevel()
+                val bat = metrics.readBattery()
+                val temp = bat.tempC
+                val battery = bat.level
                 val current = metrics.batteryCurrentMicroA()
                 if (batteryStart < 0) batteryStart = battery
+                val ram = metrics.readRam()
+                val cpuFreq = metrics.cpuFreqMhz()
+                val thermal = metrics.thermalStatus()
+                val screenOn = metrics.isScreenOn()
+                val net = metrics.networkType()
 
                 val hashrate: Double
                 val shares: Int
@@ -146,7 +154,16 @@ class MiningService : Service() {
                     batteryTempCelsius = temp,
                     batteryCurrentMicroA = current,
                     acceptedShares = shares,
-                    threads = config.threads
+                    threads = config.threads,
+                    batteryVoltageMv = bat.voltageMv,
+                    chargingState = bat.charging,
+                    batteryHealth = bat.health,
+                    ramUsedMb = ram.usedMb,
+                    ramTotalMb = ram.totalMb,
+                    cpuFreqMhz = cpuFreq,
+                    thermalStatus = thermal,
+                    screenOn = screenOn,
+                    network = net
                 )
                 metrics.appendSample(sample)
                 sampleCount++
@@ -167,10 +184,19 @@ class MiningService : Service() {
                         batteryTempCelsius = temp,
                         batteryCurrentMicroA = current,
                         elapsedSec = elapsed,
-                        samplesLogged = sampleCount
+                        samplesLogged = sampleCount,
+                        batteryVoltageMv = bat.voltageMv,
+                        chargingState = bat.charging,
+                        batteryHealth = bat.health,
+                        ramUsedMb = ram.usedMb,
+                        ramTotalMb = ram.totalMb,
+                        cpuFreqMhz = cpuFreq,
+                        thermalStatus = thermal,
+                        screenOn = screenOn,
+                        network = net
                     )
                 }
-                updateNotification("%.1f H/s · %d°C · %d%%".format(hashrate, temp.toInt(), battery))
+                updateNotification("%.0f H/s · %d°C · %d%%".format(hashrate, temp.toInt(), battery))
 
                 delay(config.samplingIntervalSec * 1000L)
             }
@@ -215,13 +241,30 @@ class MiningService : Service() {
         }
     }
 
-    private fun buildNotification(text: String): Notification =
-        NotificationCompat.Builder(this, CHANNEL_ID)
+    private fun buildNotification(text: String): Notification {
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+
+        // Atingerea notificarii redeschide aplicatia.
+        val openIntent = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java), flags
+        )
+        // Buton "Oprește" direct din notificare (nu trebuie sa deschizi aplicatia).
+        val stopIntent = PendingIntent.getService(
+            this, 1,
+            Intent(this, MiningService::class.java).apply { action = ACTION_STOP },
+            flags
+        )
+
+        return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Cercetare minerit Monero")
             .setContentText(text)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setOngoing(true)
+            .setContentIntent(openIntent)
+            .addAction(0, "Oprește", stopIntent)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .build()
+    }
 
     private fun updateNotification(text: String) {
         val nm = getSystemService(NotificationManager::class.java)

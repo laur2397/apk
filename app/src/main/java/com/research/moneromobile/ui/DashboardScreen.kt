@@ -137,11 +137,19 @@ fun DashboardScreen(
                 }
             }
 
+            if (stats.running) {
+                Text("Rulează în fundal — poți închide aplicația sau stinge ecranul. Oprești din notificare sau de aici.",
+                    fontSize = 11.sp, color = Color(0xFF1F7A1F))
+            }
+
             // Grila de metrici
             MetricGrid(stats)
 
             // Temperatura cu bara si prag
             ThermalCard(stats, cutoff.toFloatOrNull() ?: 42f)
+
+            // Sistem live (date dinamice in timpul mineritului)
+            SystemLiveCard(stats)
 
             // Date tehnice + dispozitiv
             TechCard(stats, threads, poolHost, poolPort)
@@ -243,6 +251,31 @@ private fun ThermalCard(s: MiningStats, cutoff: Float) {
                 Metric("Baterie", "${s.batteryLevelPct} %", Modifier.weight(1f))
                 Metric("Curent", "${s.batteryCurrentMicroA / 1000} mA", Modifier.weight(1f))
             }
+        }
+    }
+}
+
+@Composable
+private fun SystemLiveCard(s: MiningStats) {
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = androidx.compose.foundation.BorderStroke(0.5.dp, Color(0xFFDDDDDD))) {
+        Column(Modifier.padding(14.dp)) {
+            Text("Sistem (live)", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = Color.Gray)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Metric("RAM folosit", "${s.ramUsedMb} / ${s.ramTotalMb} MB", Modifier.weight(1f))
+                Metric("Frecvență CPU", if (s.cpuFreqMhz > 0) "${s.cpuFreqMhz} MHz" else "n/d", Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Metric("Voltaj baterie", "${s.batteryVoltageMv} mV", Modifier.weight(1f))
+                Metric("Status termic", s.thermalStatus, Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(10.dp))
+            TechRow("Stare încărcare", s.chargingState)
+            TechRow("Sănătate baterie", s.batteryHealth)
+            TechRow("Rețea", s.network)
+            TechRow("Ecran", if (s.screenOn) "pornit" else "oprit (fundal)")
         }
     }
 }

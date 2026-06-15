@@ -112,7 +112,7 @@ Fișierul CSV este salvat în directorul de fișiere externe al aplicației:
 ```
 Android/data/com.research.moneromobile/files/minerit_cercetare_AAAALLZZ_HHMMSS.csv
 ```
-Coloane: `timestamp_ms, timp_scurs_s, hashrate_hs, baterie_pct, temperatura_c, curent_uA, share_uri, fire`.
+Coloane: `timestamp_ms, timp_scurs_s, hashrate_hs, baterie_pct, temperatura_c, curent_uA, share_uri, fire, voltaj_mV, stare_incarcare, sanatate_baterie, ram_folosit_mb, ram_total_mb, cpu_freq_mhz, status_termic, ecran, retea`.
 Deschide-l în Excel sau Python (pandas) pentru grafice și statistici (ex. evoluția
 temperaturii în timp, descărcarea bateriei, hashrate mediu pe nr. de fire).
 

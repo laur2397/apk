@@ -37,7 +37,17 @@ data class MetricsSample(
     val batteryTempCelsius: Float,   // temperatura bateriei (proxy termic)
     val batteryCurrentMicroA: Long,  // curent instantaneu (consum) in microamperi
     val acceptedShares: Int,         // share-uri acceptate de pool
-    val threads: Int
+    val threads: Int,
+    // --- date tehnice extinse ---
+    val batteryVoltageMv: Int,       // voltaj baterie (mV)
+    val chargingState: String,       // incarca / descarca / plin
+    val batteryHealth: String,       // sanatate baterie
+    val ramUsedMb: Int,              // RAM folosit (MB)
+    val ramTotalMb: Int,             // RAM total (MB)
+    val cpuFreqMhz: Int,             // frecventa CPU (MHz), -1 daca inaccesibil
+    val thermalStatus: String,       // status termic sistem (Android)
+    val screenOn: Boolean,           // ecran pornit/oprit (test fundal)
+    val network: String              // tip retea
 )
 
 /**
@@ -59,5 +69,15 @@ data class MiningStats(
     val samplesLogged: Int = 0,
     val csvPath: String? = null,
     val thermalThrottled: Boolean = false,
-    val demo: Boolean = false
+    val demo: Boolean = false,
+    // --- date tehnice extinse (pentru dashboard) ---
+    val batteryVoltageMv: Int = 0,
+    val chargingState: String = "-",
+    val batteryHealth: String = "-",
+    val ramUsedMb: Int = 0,
+    val ramTotalMb: Int = 0,
+    val cpuFreqMhz: Int = -1,
+    val thermalStatus: String = "-",
+    val screenOn: Boolean = true,
+    val network: String = "-"
 )
