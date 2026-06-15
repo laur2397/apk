@@ -1,0 +1,18 @@
+# Android / Gradle build artifacts
+*.iml
+.gradle/
+/local.properties
+.idea/
+build/
+/app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Generated APKs
+*.apk
+*.ap_
+*.aab
+
+# Native binary (XMRig) – nu se include in repo; se adauga local (vezi README_BUILD.md)
+/app/src/main/jniLibs/arm64-v8a/libxmrig.so

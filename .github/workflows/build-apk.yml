@@ -1,0 +1,40 @@
+name: Build APK
+
+# Compileaza aplicatia in cloud si produce un APK descarcabil.
+# Se declanseaza automat la fiecare push si poate fi pornit si manual
+# din tab-ul "Actions" (butonul "Run workflow").
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descarca sursa
+        uses: actions/checkout@v4
+
+      - name: Configureaza JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configureaza Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Configureaza Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Compileaza APK (debug)
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Incarca APK ca artifact descarcabil
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoneroResearchMiner-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

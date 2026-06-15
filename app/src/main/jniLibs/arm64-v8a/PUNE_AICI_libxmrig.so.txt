@@ -1,0 +1,17 @@
+PUNE AICI BINARUL XMRIG
+=======================
+
+Acest director trebuie să conțină fișierul:
+
+    libxmrig.so   (binarul XMRig compilat pentru Android ARM64)
+
+De ce „libxmrig.so" și nu „xmrig"?
+----------------------------------
+Pe Android 10+ nu poți executa un binar din directorul de date al aplicației
+(politica W^X). Singurul director executabil este nativeLibraryDir, unde ajung
+fișierele de tip lib*.so din APK. De aceea redenumim binarul XMRig în
+"libxmrig.so" și îl punem aici — aplicația îl va executa din nativeLibraryDir.
+
+Cum obții binarul: vezi README_BUILD.md, secțiunea „Pasul 2".
+
+Acest fișier .txt este doar un marcaj și poate fi șters.
