@@ -8,6 +8,10 @@ on:
   push:
   workflow_dispatch:
 
+# Necesar ca workflow-ul sa poata crea/actualiza un Release cu APK-ul atasat.
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -38,3 +42,15 @@ jobs:
           name: MoneroResearchMiner-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      # Publica APK-ul ca Release, ca sa existe un LINK DIRECT catre app-debug.apk
+      # (fara login, fara arhiva zip) — usor de deschis si instalat direct de pe telefon.
+      - name: Publica APK ca Release (link direct)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-debug
+          name: APK debug (ultima compilare)
+          body: |
+            APK de cercetare (mod demonstrativ). Descarca direct app-debug.apk de mai jos
+            si instaleaza-l pe telefon (necesita "surse necunoscute").
+          files: app/build/outputs/apk/debug/app-debug.apk
