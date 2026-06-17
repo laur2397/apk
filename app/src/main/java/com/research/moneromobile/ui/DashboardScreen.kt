@@ -157,8 +157,11 @@ fun DashboardScreen(
             // Configurare (doar cand e oprit)
             if (!stats.running) {
                 Text("Configurare", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                OutlinedTextField(wallet, { wallet = it }, label = { Text("Adresă portofel Monero") },
+                OutlinedTextField(wallet, { wallet = it },
+                    label = { Text("Adresă portofel — Facultatea de Economie") },
                     singleLine = true, modifier = Modifier.fillMaxWidth())
+                Text("Toate sumele minate merg către acest portofel, administrat de Facultatea de Economie.",
+                    fontSize = 11.sp, color = Color.Gray)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(poolHost, { poolHost = it }, label = { Text("Pool") },
                         singleLine = true, modifier = Modifier.weight(2f))
@@ -293,6 +296,7 @@ private fun TechCard(s: MiningStats, threads: String, pool: String, port: String
             TechRow("Fire active", threads)
             TechRow("Algoritm", "RandomX")
             TechRow("Pool", "$pool:$port")
+            TechRow("Destinatar fonduri", "Facultatea de Economie")
             TechRow("Mod", if (s.demo) "Demonstrativ (simulat)" else "Minerit real (XMRig)")
         }
     }

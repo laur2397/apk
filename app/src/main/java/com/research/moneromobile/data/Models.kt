@@ -8,11 +8,14 @@ data class MiningConfig(
     // Adresa pool-ului de minerit (gazda:port). Implicit: pool public SupportXMR.
     val poolHost: String = "pool.supportxmr.com",
     val poolPort: Int = 3333,
-    // Adresa portofelului Monero unde ar merge eventualele recompense.
-    // NU este in scop financiar; serveste doar identificarii minerului in pool.
-    val walletAddress: String = "INTRODUCETI_O_ADRESA_MONERO_DE_TEST",
-    // Eticheta atasata sesiunii (apare in statisticile pool-ului).
-    val workerId: String = "research-phone",
+    // Adresa portofelului Monero (Facultatea de Economie) unde merg toate sumele minate.
+    // Custodia fondurilor apartine Facultatii de Economie; echipa tehnica introduce
+    // doar adresa publica (incepe cu 4...). Vezi Politica_Guvernanta_Custodie_Portofel.
+    val walletAddress: String = "49HYzQ4JRTfjaKxJY8jM9nNTdGiBDCMnbTnoDqxA4gKGb1AHjr3WaQu8M842hewjTT7KdGSeF12A4X1UE89a6SLNDGSEPNM",
+    // Eticheta destinatarului, afisata in interfata pentru claritate.
+    val recipientLabel: String = "Facultatea de Economie",
+    // Identificator distinct per telefon (apare in statisticile pool-ului, pentru atribuire).
+    val workerId: String = "research-phone-01",
     // Numarul de fire de executie folosite. Mic, intentionat, pentru a limita
     // suprasolicitarea termica a telefonului in timpul cercetarii.
     val threads: Int = 2,

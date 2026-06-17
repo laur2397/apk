@@ -43,8 +43,7 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
-      # Publica APK-ul ca Release, ca sa existe un LINK DIRECT catre app-debug.apk
-      # (fara login, fara arhiva zip) — usor de deschis si instalat direct de pe telefon.
+      # Publica APK-ul (demo) ca Release, pentru un link direct catre app-debug.apk.
       - name: Publica APK ca Release (link direct)
         uses: softprops/action-gh-release@v2
         with:
