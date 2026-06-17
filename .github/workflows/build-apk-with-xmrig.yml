@@ -12,6 +12,11 @@ name: Build APK cu XMRig (minerit real)
 
 on:
   workflow_dispatch:
+  # Se declanseaza si la push, dar DOAR cand se modifica acest fisier de workflow,
+  # ca sa putem porni mineritul real fara butonul manual (fara zgomot la alte push-uri).
+  push:
+    paths:
+      - '.github/workflows/build-apk-with-xmrig.yml'
 
 # Necesar pentru a publica APK-ul real ca Release (link direct).
 permissions:
