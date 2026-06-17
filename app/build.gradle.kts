@@ -14,9 +14,9 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        // Aplicatia de cercetare ruleaza doar pe ARM64 (telefoanele moderne).
+        // Suportam ARM pe 64 si 32 de biti, ca APK-ul sa se instaleze pe (aproape) orice telefon.
         ndk {
-            abiFilters += listOf("arm64-v8a")
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
     }
 

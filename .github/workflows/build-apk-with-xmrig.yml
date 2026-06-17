@@ -49,65 +49,55 @@ jobs:
           # urma are o regresie care impiedica crearea tintei 'xmrig' (No TARGET 'xmrig').
           echo "$ANDROID_SDK_ROOT/cmake/3.22.1/bin" >> $GITHUB_PATH
 
-      - name: Compileaza libuv pentru ARM64
+      - name: Compileaza libuv + XMRig pentru arm64-v8a si armeabi-v7a
         run: |
-          git clone --depth 1 -b v1.48.0 https://github.com/libuv/libuv.git
-          cd libuv && mkdir build && cd build
-          cmake .. \
-            -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
-            -DANDROID_ABI=arm64-v8a \
-            -DANDROID_PLATFORM=android-$ANDROID_API \
-            -DBUILD_TESTING=OFF \
-            -DCMAKE_BUILD_TYPE=Release
-          make -j$(nproc)
-          echo "UV_DIR=$(pwd)" >> $GITHUB_ENV
-          echo "UV_SRC=$(pwd)/.." >> $GITHUB_ENV
-
-      - name: Compileaza XMRig pentru ARM64
-        run: |
+          set -e
           cmake --version   # trebuie sa fie 3.22.x (nu 3.31)
-          # Versiune stabila fixata (nu master) pentru reproductibilitate.
-          git clone --depth 1 -b v6.26.0 https://github.com/xmrig/xmrig.git
-          cd xmrig
-          # Pe toolchain-ul Android, ${CMAKE_PROJECT_NAME} nu se rezolva la 'xmrig' in
-          # momentul add_custom_command -> eroarea "No TARGET 'xmrig'". Fixam numele
-          # tintei la literal 'xmrig' in CMakeLists (atat add_executable cat si referintele).
-          sed -i 's/\${CMAKE_PROJECT_NAME}/xmrig/g; s/\${PROJECT_NAME}/xmrig/g' CMakeLists.txt
-          # Pe Android, pthread/rt sunt incluse in libc, iar NDK r26 a eliminat stub-urile
-          # libpthread.a/librt.a. libuv/xmrig cer totusi -lpthread -lrt -> cream stub-uri goale.
-          STUB="$HOME/ndkstubs"
-          mkdir -p "$STUB"
+          ROOT="$PWD"
+
+          # Stub-uri goale: pe Android pthread/rt sunt in libc, iar NDK r26 a eliminat
+          # libpthread.a/librt.a, dar libuv/xmrig cer -lpthread -lrt la link.
+          STUB="$HOME/ndkstubs"; mkdir -p "$STUB"
           AR="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar"
           "$AR" rcs "$STUB/libpthread.a"
           "$AR" rcs "$STUB/librt.a"
-          mkdir build && cd build
-          cmake .. \
-            -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
-            -DANDROID_ABI=arm64-v8a \
-            -DANDROID_PLATFORM=android-$ANDROID_API \
-            -DARM_TARGET=8 \
-            -DWITH_HWLOC=OFF \
-            -DWITH_TLS=OFF \
-            -DWITH_OPENCL=OFF \
-            -DWITH_CUDA=OFF \
-            -DWITH_HTTP=ON \
-            -DWITH_MSR=OFF \
-            -DWITH_ASM=OFF \
-            -DWITH_VAES=OFF \
-            -DWITH_SSE4_1=OFF \
-            -DWITH_AVX2=OFF \
-            -DUV_INCLUDE_DIR=$UV_SRC/include \
-            -DUV_LIBRARY=$UV_DIR/libuv.a \
-            -DCMAKE_EXE_LINKER_FLAGS="-L$STUB" \
-            -DCMAKE_BUILD_TYPE=Release
-          make -j$(nproc)
-          ls -la xmrig
 
-      - name: Impacheteaza binarul ca libxmrig.so
-        run: |
-          mkdir -p app/src/main/jniLibs/arm64-v8a
-          cp xmrig/build/xmrig app/src/main/jniLibs/arm64-v8a/libxmrig.so
-          ls -la app/src/main/jniLibs/arm64-v8a/
+          git clone --depth 1 -b v1.48.0 https://github.com/libuv/libuv.git
+          git clone --depth 1 -b v6.26.0 https://github.com/xmrig/xmrig.git
+          # Fixam numele tintei la literal 'xmrig' (pe toolchain-ul Android ${CMAKE_PROJECT_NAME}
+          # nu se rezolva la timp -> "No TARGET 'xmrig'").
+          sed -i 's/\${CMAKE_PROJECT_NAME}/xmrig/g; s/\${PROJECT_NAME}/xmrig/g' xmrig/CMakeLists.txt
+
+          build_abi () {
+            ABI="$1"; ARM="$2"
+            echo "===================== BUILD $ABI (ARM_TARGET=$ARM) ====================="
+            # --- libuv pentru ABI ---
+            rm -rf "$ROOT/libuv/b_$ABI"; mkdir -p "$ROOT/libuv/b_$ABI"
+            ( cd "$ROOT/libuv/b_$ABI" && cmake .. \
+                -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
+                -DANDROID_ABI=$ABI -DANDROID_PLATFORM=android-$ANDROID_API \
+                -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release && make -j$(nproc) )
+            # --- XMRig pentru ABI ---
+            rm -rf "$ROOT/xmrig/b_$ABI"; mkdir -p "$ROOT/xmrig/b_$ABI"
+            ( cd "$ROOT/xmrig/b_$ABI" && cmake .. \
+                -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
+                -DANDROID_ABI=$ABI -DANDROID_PLATFORM=android-$ANDROID_API \
+                -DARM_TARGET=$ARM \
+                -DWITH_HWLOC=OFF -DWITH_TLS=OFF -DWITH_OPENCL=OFF -DWITH_CUDA=OFF \
+                -DWITH_HTTP=ON -DWITH_MSR=OFF -DWITH_ASM=OFF \
+                -DWITH_VAES=OFF -DWITH_SSE4_1=OFF -DWITH_AVX2=OFF \
+                -DUV_INCLUDE_DIR=$ROOT/libuv/include \
+                -DUV_LIBRARY=$ROOT/libuv/b_$ABI/libuv.a \
+                -DCMAKE_EXE_LINKER_FLAGS="-L$STUB" \
+                -DCMAKE_BUILD_TYPE=Release && make -j$(nproc) )
+            mkdir -p "$ROOT/app/src/main/jniLibs/$ABI"
+            cp "$ROOT/xmrig/b_$ABI/xmrig" "$ROOT/app/src/main/jniLibs/$ABI/libxmrig.so"
+          }
+
+          build_abi arm64-v8a 8
+          build_abi armeabi-v7a 7
+          echo "=== binare native rezultate ==="
+          ls -la "$ROOT"/app/src/main/jniLibs/*/
 
       - name: Configureaza Gradle
         uses: gradle/actions/setup-gradle@v4
