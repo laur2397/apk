@@ -8,7 +8,9 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.research.moneromobile"
+        // Pachet nou/distinct, ca sa evitam conflictul cu o instalare anterioara
+        // ramasa inregistrata pe telefon (ex. alt profil de utilizator).
+        applicationId = "com.research.monerominer"
         minSdk = 26          // Android 8.0 — necesar pentru foreground services moderne
         targetSdk = 34
         versionCode = 1
