@@ -82,5 +82,7 @@ data class MiningStats(
     val cpuFreqMhz: Int = -1,
     val thermalStatus: String = "-",
     val screenOn: Boolean = true,
-    val network: String = "-"
+    val network: String = "-",
+    // Ultimele linii din jurnalul XMRig (pentru depanarea mineritului real).
+    val minerLog: String = ""
 )

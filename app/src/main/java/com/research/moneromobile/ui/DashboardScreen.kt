@@ -154,6 +154,11 @@ fun DashboardScreen(
             // Date tehnice + dispozitiv
             TechCard(stats, threads, poolHost, poolPort)
 
+            // Jurnal XMRig (vizibil la minerit real, pentru depanare)
+            if (stats.running && !stats.demo && stats.minerLog.isNotBlank()) {
+                MinerLogCard(stats.minerLog)
+            }
+
             // Configurare (doar cand e oprit)
             if (!stats.running) {
                 Text("Configurare", fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -254,6 +259,22 @@ private fun ThermalCard(s: MiningStats, cutoff: Float) {
                 Metric("Baterie", "${s.batteryLevelPct} %", Modifier.weight(1f))
                 Metric("Curent", "${s.batteryCurrentMicroA / 1000} mA", Modifier.weight(1f))
             }
+        }
+    }
+}
+
+@Composable
+private fun MinerLogCard(log: String) {
+    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF101418))) {
+        Column(Modifier.padding(12.dp)) {
+            Text("Jurnal XMRig (live)", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = Color(0xFF9AD29A))
+            Spacer(Modifier.height(6.dp))
+            Text(
+                log,
+                fontSize = 10.sp,
+                color = Color(0xFFB8C0C8),
+                lineHeight = 13.sp
+            )
         }
     }
 }

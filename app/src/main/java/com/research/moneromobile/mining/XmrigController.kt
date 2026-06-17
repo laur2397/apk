@@ -47,9 +47,20 @@ class XmrigController(private val context: Context) {
         val configFile = File(context.filesDir, "config.json")
         val json = JSONObject().apply {
             put("autosave", false)
+            put("background", false)
+            put("colors", false)
+            // Huge-pages nu sunt disponibile pe Android -> le dezactivam ca sa nu blocheze pornirea.
+            put("huge-pages", false)
             put("cpu", JSONObject().apply {
                 put("enabled", true)
+                put("huge-pages", false)
                 put("max-threads-hint", 100)
+            })
+            // RandomX in mod "light": foloseste ~256MB (cache), nu dataset-ul de ~2GB.
+            // Esential pe telefoane: altfel alocarea memoriei esueaza si hashrate-ul ramane 0.
+            put("randomx", JSONObject().apply {
+                put("mode", "light")
+                put("1gb-pages", false)
             })
             put("threads", config.threads)
             put("http", JSONObject().apply {
@@ -90,10 +101,15 @@ class XmrigController(private val context: Context) {
             ).redirectErrorStream(true)
             process = pb.start()
 
+            // Fisier de jurnal pentru iesirea XMRig (depanare).
+            val logFile = File(context.getExternalFilesDir(null) ?: context.filesDir, "xmrig_log.txt")
+            logFile.writeText("== XMRig pornit ==\n")
+
             // Citeste iesirea procesului pe un fir separat, pentru jurnal.
             Thread {
                 try {
                     process?.inputStream?.bufferedReader()?.forEachLine { line ->
+                        try { logFile.appendText(line + "\n") } catch (_: Exception) {}
                         onLogLine(line)
                     }
                 } catch (e: Exception) {

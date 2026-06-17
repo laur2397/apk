@@ -41,6 +41,7 @@ class MiningService : Service() {
     }
 
     private val scope = CoroutineScope(Dispatchers.IO)
+    private val logLines = ArrayDeque<String>()
     private var loopJob: Job? = null
     private lateinit var xmrig: XmrigController
     private lateinit var metrics: MetricsCollector
@@ -85,7 +86,13 @@ class MiningService : Service() {
         // pentru a putea testa interfata si pipeline-ul de date fara binar.
         if (!config.demoMode) {
             val started = xmrig.start(config) { line ->
-                // Liniile XMRig pot fi jurnalizate aici daca este nevoie de depanare.
+                // Pastram ultimele ~12 linii din jurnalul XMRig si le afisam in interfata.
+                synchronized(logLines) {
+                    logLines.addLast(line)
+                    while (logLines.size > 12) logLines.removeFirst()
+                    val snapshot = logLines.joinToString("\n")
+                    MiningRepository.updateStats { it.copy(minerLog = snapshot) }
+                }
             }
             if (!started) {
                 MiningRepository.updateStats {

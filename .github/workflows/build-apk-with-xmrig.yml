@@ -1,5 +1,6 @@
 name: Build APK cu XMRig (minerit real)
 # Rebuild: applicationId nou (com.research.monerominer) + multi-ABI.
+# Rebuild: RandomX light mode + jurnal XMRig vizibil in aplicatie (depanare 0 H/s).
 
 # Acest workflow compileaza in cloud:
 #   1) biblioteca libuv pentru Android ARM64 (dependenta XMRig);
